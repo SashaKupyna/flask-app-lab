@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ post.title }}{% endblock %}
+
+{% block css %}
+  <link rel="stylesheet" href="{{ url_for('.static', filename='css/posts.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <div class="card shadow-sm">
+      <img src="{{ url_for('.static', filename='img/default.jpg') }}" class="card-img-top post-card-img" alt="{{ post.title }}">
+      <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+          <h2 class="card-title mb-0">{{ post.title }}</h2>
+          <span class="badge bg-info text-dark fs-6">{{ post.category }}</span>
+        </div>
+
+        <div class="text-muted small mb-4 border-bottom pb-2">
+          <span class="me-3"><strong>Автор:</strong> {{ post.author }}</span>
+          <span class="me-3"><strong>Дата:</strong> {{ post.posted.strftime('%Y-%m-%d %H:%M') if post.posted else '' }}</span>
+          <span>
+            <strong>Статус:</strong>
+            {% if post.is_active %}
+              <span class="badge bg-success">Активний</span>
+            {% else %}
+              <span class="badge bg-secondary">Прихований</span>
+            {% endif %}
+          </span>
+        </div>
+
+        <p class="card-text fs-5 mb-4" style="white-space: pre-line;">{{ post.content }}</p>
+
+        <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+          <a href="{{ url_for('.all_posts') }}" class="btn btn-secondary">До списку постів</a>
+          <div class="d-flex gap-2">
+            <a href="{{ url_for('.update_post', id=post.id) }}" class="btn btn-warning">Edit</a>
+            <a href="{{ url_for('.delete_post', id=post.id) }}" class="btn btn-danger">Delete</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

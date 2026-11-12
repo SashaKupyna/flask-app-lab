@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% from 'macros/form_macros.html' import render_field %}
+
+{% block title %}{{ 'Редагувати пост' if is_edit else 'Створити пост' }}{% endblock %}
+
+{% block css %}
+  <link rel="stylesheet" href="{{ url_for('.static', filename='css/posts.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-7">
+    <div class="card p-4 shadow-sm">
+      <h3 class="mb-4 text-center">{{ 'Редагувати пост' if is_edit else 'Create a New Post' }}</h3>
+      <form method="POST" novalidate>
+        {{ form.hidden_tag() }}
+
+        {{ render_field(form.title, placeholder="Введіть заголовок поста") }}
+        {{ render_field(form.content, placeholder="Введіть текст поста...") }}
+        {{ render_field(form.is_active) }}
+        {{ render_field(form.publish_date) }}
+        {{ render_field(form.category) }}
+
+        <div class="d-flex justify-content-between align-items-center mt-4">
+          <a href="{{ url_for('.detail_post', id=post.id) if is_edit else url_for('.all_posts') }}" class="btn btn-secondary">Return to Posts</a>
+          {{ form.submit(class="btn btn-primary") }}
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

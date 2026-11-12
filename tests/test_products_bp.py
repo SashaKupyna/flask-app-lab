@@ -1,13 +1,12 @@
 import unittest
-from app import app
+from app import create_app
 from app.products.db import init_db
 
 
 class ProductsBlueprintTestCase(unittest.TestCase):
     def setUp(self):
-        app.config["TESTING"] = True
-        app.config["WTF_CSRF_ENABLED"] = False
-        self.client = app.test_client()
+        self.app = create_app("testing")
+        self.client = self.app.test_client()
         init_db()
 
     def test_products_list_page(self):

@@ -1,4 +1,7 @@
-from app import app
+import os
+from app import create_app
+
+app = create_app(os.environ.get("FLASK_ENV", "development"))
 
 if __name__ == "__main__":
-    app.run(port=8080, debug=True)
+    app.run(port=8080, debug=app.config.get("DEBUG", True))
