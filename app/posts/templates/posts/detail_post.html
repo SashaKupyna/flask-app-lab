@@ -12,25 +12,32 @@
     <div class="card shadow-sm">
       <img src="{{ url_for('.static', filename='img/default.jpg') }}" class="card-img-top post-card-img" alt="{{ post.title }}">
       <div class="card-body p-4">
-        <div class="d-flex justify-content-between align-items-start mb-3">
-          <h2 class="card-title mb-0">{{ post.title }}</h2>
-          <span class="badge bg-info text-dark fs-6">{{ post.category }}</span>
-        </div>
+        <h2 class="card-title text-danger mb-1">{{ post.title }}</h2>
+        <p class="text-muted small mb-3">Post ID: {{ post.id }}</p>
 
-        <div class="text-muted small mb-4 border-bottom pb-2">
-          <span class="me-3"><strong>Автор:</strong> {{ post.author }}</span>
-          <span class="me-3"><strong>Дата:</strong> {{ post.posted.strftime('%Y-%m-%d %H:%M') if post.posted else '' }}</span>
-          <span>
+        <p class="card-text fs-5 mb-4" style="white-space: pre-line;">{{ post.content }}</p>
+
+        <div class="mb-3">
+          <p class="mb-1"><strong>Category:</strong> <span class="badge bg-info text-dark">{{ post.category }}</span></p>
+          <p class="mb-1"><strong>Author:</strong> {{ post.user.username if post.user else 'Anonymous' }} {% if post.user %}({{ post.user.email }}){% endif %}</p>
+          <p class="mb-1"><strong>Дата публікації:</strong> {{ post.posted.strftime('%Y-%m-%d %H:%M:%S') if post.posted else '' }}</p>
+          <p class="mb-1">
+            <strong>Tags:</strong>
+            {% for tag in post.tags %}
+              <span class="text-warning fw-bold">{{ tag.name }}</span> /
+            {% else %}
+              <span class="text-muted">Немає тегів</span>
+            {% endfor %}
+          </p>
+          <p class="mb-0">
             <strong>Статус:</strong>
             {% if post.is_active %}
               <span class="badge bg-success">Активний</span>
             {% else %}
               <span class="badge bg-secondary">Прихований</span>
             {% endif %}
-          </span>
+          </p>
         </div>
-
-        <p class="card-text fs-5 mb-4" style="white-space: pre-line;">{{ post.content }}</p>
 
         <div class="d-flex justify-content-between align-items-center pt-3 border-top">
           <a href="{{ url_for('.all_posts') }}" class="btn btn-secondary">До списку постів</a>

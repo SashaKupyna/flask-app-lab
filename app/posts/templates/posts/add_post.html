@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% from 'macros/form_macros.html' import render_field %}
 
-{% block title %}{{ 'Редагувати пост' if is_edit else 'Створити пост' }}{% endblock %}
+{% block title %}{{ 'Редагувати пост' if is_edit else 'Create a New Post' }}{% endblock %}
 
 {% block css %}
   <link rel="stylesheet" href="{{ url_for('.static', filename='css/posts.css') }}">
@@ -17,9 +17,11 @@
 
         {{ render_field(form.title, placeholder="Введіть заголовок поста") }}
         {{ render_field(form.content, placeholder="Введіть текст поста...") }}
-        {{ render_field(form.is_active) }}
         {{ render_field(form.publish_date) }}
         {{ render_field(form.category) }}
+        {{ render_field(form.author_id) }}
+        {{ render_field(form.tags, size="4") }}
+        {{ render_field(form.is_active) }}
 
         <div class="d-flex justify-content-between align-items-center mt-4">
           <a href="{{ url_for('.detail_post', id=post.id) if is_edit else url_for('.all_posts') }}" class="btn btn-secondary">Return to Posts</a>

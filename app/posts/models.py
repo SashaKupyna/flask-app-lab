@@ -1,7 +1,14 @@
 from datetime import datetime
 import sqlalchemy as sa
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app import db
+from app.models import User
+
+post_tags = db.Table(
+    "post_tags",
+    db.Column("post_id", sa.Integer, sa.ForeignKey("posts.id"), primary_key=True),
+    db.Column("tag_id", sa.Integer, sa.ForeignKey("tags.id"), primary_key=True),
+)
 
 
 class Post(db.Model):
@@ -19,9 +26,26 @@ class Post(db.Model):
     is_active: Mapped[bool] = mapped_column(
         sa.Boolean, nullable=False, default=True, server_default=sa.true()
     )
-    author: Mapped[str] = mapped_column(
-        sa.String(20), nullable=False, default="Anonymous", server_default="Anonymous"
+    user_id: Mapped[int | None] = mapped_column(
+        sa.Integer, sa.ForeignKey("users.id")
+    )
+    user: Mapped["User"] = relationship("User", back_populates="posts")
+    tags: Mapped[list["Tag"]] = relationship(
+        "Tag", secondary=post_tags, back_populates="posts"
     )
 
     def __repr__(self) -> str:
         return f"<Post(id={self.id}, title={self.title!r})>"
+
+
+class Tag(db.Model):
+    __tablename__ = "tags"
+
+    id: Mapped[int] = mapped_column(sa.Integer, primary_key=True)
+    name: Mapped[str] = mapped_column(sa.String(50), unique=True, nullable=False)
+    posts: Mapped[list["Post"]] = relationship(
+        "Post", secondary=post_tags, back_populates="tags"
+    )
+
+    def __repr__(self) -> str:
+        return f"<Tag {self.name}>"

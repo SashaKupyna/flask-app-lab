@@ -1,7 +1,8 @@
 import unittest
 from datetime import datetime, timedelta
 from app import create_app, db
-from app.posts.models import Post
+from app.models import User
+from app.posts.models import Post, Tag
 
 
 class PostTestCase(unittest.TestCase):
@@ -19,6 +20,13 @@ class PostTestCase(unittest.TestCase):
 
     def test_create_post(self):
         with self.app.app_context():
+            u = User(username="author1", email="author1@test.com", password="pwd")
+            t = Tag(name="Testing")
+            db.session.add_all([u, t])
+            db.session.commit()
+            u_id = u.id
+            t_id = t.id
+
             response = self.client.post(
                 "/post/create",
                 data={
@@ -26,6 +34,8 @@ class PostTestCase(unittest.TestCase):
                     "content": "This is TDD with SQLAlchemy 2.0!",
                     "is_active": "y",
                     "category": "tech",
+                    "author_id": str(u_id),
+                    "tags": [str(t_id)],
                 },
                 follow_redirects=True,
             )
@@ -37,10 +47,17 @@ class PostTestCase(unittest.TestCase):
             self.assertIsNotNone(post)
             self.assertEqual(post.content, "This is TDD with SQLAlchemy 2.0!")
             self.assertEqual(post.category, "tech")
-            self.assertEqual(post.author, "Anonymous")
+            self.assertEqual(post.user.username, "author1")
+            self.assertEqual(len(post.tags), 1)
+            self.assertEqual(post.tags[0].name, "Testing")
             self.assertTrue(post.is_active)
 
     def test_create_post_with_session_user(self):
+        with self.app.app_context():
+            u = User(username="sasha", email="sasha@test.com", password="pwd")
+            db.session.add(u)
+            db.session.commit()
+
         with self.client.session_transaction() as sess:
             sess["user"] = "sasha"
 
@@ -60,7 +77,7 @@ class PostTestCase(unittest.TestCase):
                 db.select(Post).where(Post.title == "Session Author Post")
             )
             self.assertIsNotNone(post)
-            self.assertEqual(post.author, "sasha")
+            self.assertEqual(post.user.username, "sasha")
 
     def test_list_posts(self):
         with self.app.app_context():
@@ -99,14 +116,15 @@ class PostTestCase(unittest.TestCase):
 
     def test_view_post_detail(self):
         with self.app.app_context():
+            u = User(username="admin", email="admin@test.com", password="pwd")
             post = Post(
                 title="Detailed Post",
                 content="Full article text here.",
                 category="publication",
-                author="admin",
+                user=u,
                 is_active=True,
             )
-            db.session.add(post)
+            db.session.add_all([u, post])
             db.session.commit()
             post_id = post.id
 
@@ -118,15 +136,19 @@ class PostTestCase(unittest.TestCase):
 
     def test_update_post(self):
         with self.app.app_context():
+            u = User(username="editor", email="editor@test.com", password="pwd")
+            t = Tag(name="UpdatedTag")
             post = Post(
                 title="Original Title",
                 content="Original Content",
                 category="other",
                 is_active=True,
             )
-            db.session.add(post)
+            db.session.add_all([u, t, post])
             db.session.commit()
             post_id = post.id
+            u_id = u.id
+            t_id = t.id
 
         get_resp = self.client.get(f"/post/{post_id}/update")
         self.assertEqual(get_resp.status_code, 200)
@@ -139,6 +161,8 @@ class PostTestCase(unittest.TestCase):
                 "content": "Updated Content",
                 "is_active": "y",
                 "category": "tech",
+                "author_id": str(u_id),
+                "tags": [str(t_id)],
                 "publish_date": "2026-11-12T18:00",
             },
             follow_redirects=True,
@@ -152,6 +176,9 @@ class PostTestCase(unittest.TestCase):
             self.assertEqual(updated.title, "Updated Title")
             self.assertEqual(updated.content, "Updated Content")
             self.assertEqual(updated.category, "tech")
+            self.assertEqual(updated.user.username, "editor")
+            self.assertEqual(len(updated.tags), 1)
+            self.assertEqual(updated.tags[0].name, "UpdatedTag")
             self.assertEqual(updated.posted, datetime(2026, 11, 12, 18, 0))
 
     def test_delete_post(self):
@@ -205,6 +232,23 @@ class PostTestCase(unittest.TestCase):
         img_resp = self.client.get("/post/static/img/default.jpg")
         self.assertEqual(img_resp.status_code, 200)
         img_resp.close()
+
+    def test_many_to_many_tags(self):
+        with self.app.app_context():
+            t1 = Tag(name="LifeStyle")
+            t2 = Tag(name="Tech")
+            p = Post(title="My Lifestyle Post", content="Some content")
+            p.tags.append(t1)
+            p.tags.append(t2)
+            db.session.add_all([t1, t2, p])
+            db.session.commit()
+
+            fetched = db.session.scalar(db.select(Post).where(Post.title == "My Lifestyle Post"))
+            self.assertEqual(len(fetched.tags), 2)
+            self.assertIn("LifeStyle", [t.name for t in fetched.tags])
+            self.assertIn("Tech", [t.name for t in fetched.tags])
+            self.assertEqual(len(t1.posts), 1)
+            self.assertEqual(t1.posts[0].title, "My Lifestyle Post")
 
 
 if __name__ == "__main__":
