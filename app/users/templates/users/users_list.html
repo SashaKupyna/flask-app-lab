@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block title %}Список користувачів{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+  <div class="row justify-content-center">
+    <div class="col-md-9 col-lg-8">
+      <h3 class="text-center fw-bold mb-4">Users List ({{ count }})</h3>
+
+      {% if users %}
+        <div class="table-responsive shadow-sm rounded">
+          <table class="table table-hover table-striped align-middle mb-0">
+            <thead style="background-color: #f59e0b; color: #ffffff;">
+              <tr>
+                <th scope="col" style="width: 15%; padding: 12px 16px;">Id</th>
+                <th scope="col" style="width: 40%; padding: 12px 16px;">Username</th>
+                <th scope="col" style="width: 45%; padding: 12px 16px;">Email</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for u in users %}
+                <tr>
+                  <td style="padding: 10px 16px;">{{ u.id }}</td>
+                  <td style="padding: 10px 16px;" class="fw-semibold">{{ u.username }}</td>
+                  <td style="padding: 10px 16px;">{{ u.email }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="alert alert-info text-center">
+          Користувачів немає / No users registered yet.
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

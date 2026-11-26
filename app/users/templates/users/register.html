@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% from 'macros/form_macros.html' import render_field %}
+
+{% block title %}Реєстрація{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6 col-lg-5">
+    <div class="card p-4 shadow-sm">
+      <h2 class="text-center mb-4">Реєстрація</h2>
+      <form action="{{ url_for('users.register') }}" method="post" novalidate>
+        {{ form.hidden_tag() }}
+        
+        {{ render_field(form.username, placeholder="Введіть логін") }}
+        {{ render_field(form.email, placeholder="Введіть email", type="email") }}
+        {{ render_field(form.password, placeholder="Введіть пароль") }}
+        {{ render_field(form.confirm_password, placeholder="Повторіть пароль") }}
+
+        <button type="submit" class="btn btn-success w-100 py-2 mt-2">REGISTER NOW</button>
+      </form>
+
+      <div class="text-center mt-3">
+        <small class="text-muted">Вже маєте акаунт? <a href="{{ url_for('users.login') }}">Увійти</a></small>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

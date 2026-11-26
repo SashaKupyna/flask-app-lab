@@ -8,18 +8,21 @@
       <div class="navbar-nav me-auto">
         <a class="nav-link text-light" href="{{ url_for('main') }}">Головна</a>
         <a class="nav-link text-light" href="{{ url_for('home') }}">Homepage</a>
-        <a class="nav-link text-light" href="{{ url_for('users.greetings', name='John') }}">Користувачі</a>
+        {% if current_user.is_authenticated %}
+          <a class="nav-link text-light" href="{{ url_for('users.users_list') }}">Користувачі</a>
+        {% endif %}
         <a class="nav-link text-light" href="{{ url_for('products.product_list') }}">Товари</a>
         <a class="nav-link text-light" href="{{ url_for('posts.all_posts') }}">Пости</a>
         <a class="nav-link text-light" href="{{ url_for('resume') }}">Резюме</a>
         <a class="nav-link text-light" href="{{ url_for('contact') }}">Контакти</a>
       </div>
       <div class="navbar-nav ms-auto">
-        {% if session.get('user') %}
-          <a class="nav-link text-info" href="{{ url_for('users.profile') }}">Профіль ({{ session.get('user') }})</a>
-          <a class="nav-link text-danger" href="{{ url_for('users.logout') }}">Вийти</a>
+        {% if current_user.is_authenticated %}
+          <a class="nav-link text-info" href="{{ url_for('users.account') }}">Профіль ({{ current_user.username }})</a>
+          <a class="nav-link text-danger" href="{{ url_for('users.logout') }}">Вихід</a>
         {% else %}
           <a class="nav-link text-light" href="{{ url_for('users.login') }}">Вхід</a>
+          <a class="nav-link text-light" href="{{ url_for('users.register') }}">Реєстрація</a>
         {% endif %}
       </div>
     </div>
